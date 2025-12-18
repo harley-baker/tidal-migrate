@@ -348,6 +348,15 @@ async def sync_favorites(spotify_session: spotipy.Spotify, tidal_session: tidala
     else:
         print("No new tracks to add to Tidal favorites")
 
+async def reset_favorites(tidal_session: tidalapi.Session, config: dict):
+    print("Wiping Tidal favorites")
+    for favorite in tidal_session.user.favorites.tracks():
+        response = tidal_session.user.favorites.remove_track(favorite.id)
+        print(f"Removed favorite: {favorite.name}, response: {response}")
+
+def reset_favorites_wrapper(tidal_session: tidalapi.Session, config: dict):
+    asyncio.run(main=reset_favorites(tidal_session, config))
+
 def sync_playlists_wrapper(spotify_session: spotipy.Spotify, tidal_session: tidalapi.Session, playlists, config: dict):
   for spotify_playlist, tidal_playlist in playlists:
     # sync the spotify playlist to tidal

@@ -10,6 +10,7 @@ def main():
     parser.add_argument('--config', default='config.yml', help='location of the config file')
     parser.add_argument('--uri', help='synchronize a specific URI instead of the one in the config')
     parser.add_argument('--sync-favorites', action=argparse.BooleanOptionalAction, help='synchronize the favorites')
+    parser.add_argument('--reset-favorites', action=argparse.BooleanOptionalAction, help='reset the favorites')
     args = parser.parse_args()
 
     with open(args.config, 'r') as f:
@@ -20,6 +21,9 @@ def main():
     tidal_session = _auth.open_tidal_session()
     if not tidal_session.check_login():
         sys.exit("Could not connect to Tidal")
+    if args.reset_favorites:
+        _sync.reset_favorites_wrapper(tidal_session, config)
+        return 0
     if args.uri:
         # if a playlist ID is explicitly provided as a command line argument then use that
         spotify_playlist = spotify_session.playlist(args.uri)
